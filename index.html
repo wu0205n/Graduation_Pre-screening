@@ -29,22 +29,22 @@
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background-color: var(--bg-color);
             color: var(--text-color);
-            max-width: 900px;
+            max-width: 960px;
             margin: 0 auto;
             padding: 20px;
-            line-height: 1.6;
-            font-size: 18px;
+            line-height: 1.5;
+            font-size: 17px;
         }
 
         h1 {
             text-align: center;
             color: var(--accent-color);
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
 
         .status-bar {
             text-align: center;
-            margin-bottom: 16px;
+            margin-bottom: 14px;
             font-size: 15px;
             font-weight: bold;
         }
@@ -59,24 +59,30 @@
 
         .container {
             background-color: var(--container-bg);
-            padding: 20px 25px;
+            padding: 18px 22px;
             border-radius: 8px;
             box-shadow: 0 4px 6px rgba(0,0,0,0.3);
-            margin-bottom: 20px;
+            margin-bottom: 18px;
         }
 
         .summary-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-            gap: 12px;
-            margin-bottom: 20px;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .gened-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 10px;
         }
 
         .summary-card {
             background-color: var(--container-bg);
             border: 1px solid var(--border-color);
             border-radius: 8px;
-            padding: 14px;
+            padding: 12px;
             text-align: center;
         }
 
@@ -87,39 +93,45 @@
         }
 
         .summary-value {
-            font-size: 22px;
+            font-size: 20px;
             font-weight: bold;
             color: var(--accent-color);
         }
 
+        .summary-sub {
+            font-size: 12px;
+            color: var(--hint-color);
+            margin-top: 2px;
+        }
+
         .form-row {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
             gap: 12px;
             margin-bottom: 14px;
         }
 
         .form-group {
-            margin-bottom: 14px;
+            margin-bottom: 12px;
         }
 
         label {
             display: block;
             font-weight: bold;
-            margin-bottom: 6px;
+            margin-bottom: 5px;
             font-size: 15px;
             color: var(--hint-color);
         }
 
         input[type="text"], input[type="number"], input[type="password"], select {
             width: 100%;
-            padding: 11px;
+            padding: 10px;
             border: 1px solid var(--border-color);
             background-color: var(--input-bg);
             color: var(--input-text);
             border-radius: 6px;
             box-sizing: border-box;
-            font-size: 17px;
+            font-size: 16px;
         }
 
         input:focus, select:focus {
@@ -128,11 +140,11 @@
         }
 
         .btn {
-            padding: 11px 18px;
+            padding: 10px 16px;
             border: none;
             border-radius: 6px;
             cursor: pointer;
-            font-size: 17px;
+            font-size: 16px;
             font-weight: bold;
             color: white;
             transition: background-color 0.2s;
@@ -147,13 +159,13 @@
         .btn-sync {
             background-color: var(--secondary-btn);
             font-size: 14px;
-            padding: 8px 12px;
+            padding: 7px 12px;
         }
         .btn-sync:hover { background-color: var(--secondary-hover); }
 
         .btn-del {
             background-color: var(--danger-btn);
-            font-size: 14px;
+            font-size: 13px;
             padding: 5px 10px;
         }
         .btn-del:hover { background-color: var(--danger-hover); }
@@ -198,7 +210,7 @@
         }
 
         th, td {
-            padding: 11px 8px;
+            padding: 10px 8px;
             text-align: left;
             border-bottom: 1px solid #2c2c2c;
         }
@@ -227,19 +239,19 @@
         .threshold-row {
             display: flex;
             flex-wrap: wrap;
-            gap: 12px;
+            gap: 14px;
             align-items: center;
             justify-content: space-between;
-            padding-top: 10px;
+            padding-top: 12px;
             border-top: 1px solid #2c2c2c;
-            margin-top: 10px;
+            margin-top: 12px;
         }
 
         .threshold-item {
             display: flex;
             align-items: center;
             gap: 8px;
-            font-size: 16px;
+            font-size: 15px;
         }
 
         input[type="checkbox"] {
@@ -250,7 +262,7 @@
 
         @media (max-width: 600px) {
             th, td {
-                padding: 9px 5px;
+                padding: 8px 5px;
                 font-size: 14px;
             }
         }
@@ -285,24 +297,48 @@
     <div id="mainWorkspace" style="display: none;">
         <div class="summary-grid">
             <div class="summary-card">
-                <div class="summary-title">總學分 (目標 128)</div>
+                <div class="summary-title">總學分</div>
                 <div id="sumTotal" class="summary-value">0 / 128</div>
             </div>
             <div class="summary-card">
                 <div class="summary-title">共同必修</div>
-                <div id="sumCommonReq" class="summary-value">0</div>
+                <div id="sumCommon" class="summary-value">0 / 12</div>
+                <div id="subCommon" class="summary-sub">外語 0/8・體育 0/4</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-title">通識</div>
+                <div id="sumGenEd" class="summary-value">0 / 16</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-title">院必修</div>
+                <div id="sumCollegeReq" class="summary-value">0 / 4</div>
             </div>
             <div class="summary-card">
                 <div class="summary-title">專業必修</div>
-                <div id="sumMajorReq" class="summary-value">0</div>
+                <div id="sumMajorReq" class="summary-value">0 / 52</div>
             </div>
             <div class="summary-card">
                 <div class="summary-title">專業選修</div>
-                <div id="sumMajorElec" class="summary-value">0</div>
+                <div id="sumMajorElec" class="summary-value">0 / 44</div>
+            </div>
+        </div>
+
+        <div class="gened-grid" style="margin-bottom: 18px;">
+            <div class="summary-card">
+                <div class="summary-title">經典與當代社會</div>
+                <div id="ge1" class="summary-value">0 / 4</div>
             </div>
             <div class="summary-card">
-                <div class="summary-title">通識 / 自由</div>
-                <div id="sumGenFree" class="summary-value">0</div>
+                <div class="summary-title">生命與社會關懷</div>
+                <div id="ge2" class="summary-value">0 / 4</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-title">歷史文明與藝術</div>
+                <div id="ge3" class="summary-value">0 / 4</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-title">科學技術與社會</div>
+                <div id="ge4" class="summary-value">0 / 4</div>
             </div>
         </div>
 
@@ -321,13 +357,17 @@
                 </div>
                 <div>
                     <label>類別</label>
-                    <select id="courseCat">
+                    <select id="courseCat" onchange="updateSubOptions()">
                         <option value="共同必修">共同必修</option>
+                        <option value="通識">通識</option>
+                        <option value="院必修">院必修</option>
                         <option value="專業必修">專業必修</option>
                         <option value="專業選修">專業選修</option>
-                        <option value="通識">通識</option>
-                        <option value="自由選修">自由選修</option>
                     </select>
+                </div>
+                <div id="subCatBox">
+                    <label>細項</label>
+                    <select id="courseSubCat"></select>
                 </div>
                 <div>
                     <label>課程名稱</label>
@@ -342,13 +382,13 @@
 
             <div class="threshold-row">
                 <label class="threshold-item">
-                    <input type="checkbox" id="chkEnglish" onchange="toggleThreshold()"> 英文門檻 (TOEIC 225)
+                    <input type="checkbox" id="chkEnglish" onchange="toggleThreshold()"> 英文門檻
                 </label>
                 <label class="threshold-item">
-                    <input type="checkbox" id="chkCert" onchange="toggleThreshold()"> 專業證照門檻
+                    <input type="checkbox" id="chkCert" onchange="toggleThreshold()"> 證照門檻
                 </label>
                 <label class="threshold-item">
-                    <input type="checkbox" id="chkService" onchange="toggleThreshold()"> 服務學習 / 體育
+                    <input type="checkbox" id="chkService" onchange="toggleThreshold()"> 服務 / 體育門檻
                 </label>
             </div>
         </div>
@@ -376,13 +416,14 @@
                         <tr>
                             <th>學期</th>
                             <th>類別</th>
+                            <th>細項</th>
                             <th>課程名稱</th>
                             <th>學分</th>
                             <th>操作</th>
                         </tr>
                     </thead>
                     <tbody id="courseList">
-                        <tr><td colspan="5" style="text-align: center; color: var(--hint-color);">無資料</td></tr>
+                        <tr><td colspan="6" style="text-align: center; color: var(--hint-color);">無資料</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -391,11 +432,27 @@
 
     <script>
         const FILE_PATH = 'credits.json';
-        const TARGET_TOTAL = 128;
+        const TARGETS = {
+            total: 128,
+            common: 12,
+            foreign: 8,
+            pe: 4,
+            genEd: 16,
+            geEach: 4,
+            collegeReq: 4,
+            majorReq: 52,
+            majorElec: 44
+        };
+
+        const SUB_OPTIONS = {
+            '共同必修': ['外語', '體育'],
+            '通識': ['經典與當代社會', '生命與社會關懷', '歷史文明與藝術', '科學技術與社會']
+        };
+
         let appData = {
             courses: [],
             thresholds: {
-                english: true,
+                english: false,
                 cert: false,
                 service: false
             }
@@ -461,11 +518,31 @@
             if (!confirm('確定登出？')) return;
             localStorage.removeItem('gh_token');
             document.getElementById('ghToken').value = '';
-            appData = { courses: [], thresholds: { english: true, cert: false, service: false } };
+            appData = { courses: [], thresholds: { english: false, cert: false, service: false } };
             currentFileSha = null;
             document.getElementById('mainWorkspace').style.display = 'none';
             document.getElementById('authPanel').style.display = 'block';
             setStatus('🔒 已登出', '#f39c12');
+        }
+
+        function updateSubOptions() {
+            const cat = document.getElementById('courseCat').value;
+            const subBox = document.getElementById('subCatBox');
+            const subSelect = document.getElementById('courseSubCat');
+
+            if (SUB_OPTIONS[cat]) {
+                subBox.style.display = 'block';
+                subSelect.innerHTML = '';
+                SUB_OPTIONS[cat].forEach(opt => {
+                    const el = document.createElement('option');
+                    el.value = opt;
+                    el.textContent = opt;
+                    subSelect.appendChild(el);
+                });
+            } else {
+                subBox.style.display = 'none';
+                subSelect.innerHTML = '';
+            }
         }
 
         async function fetchData() {
@@ -491,7 +568,7 @@
                 });
 
                 if (res.status === 404) {
-                    appData = { courses: [], thresholds: { english: true, cert: false, service: false } };
+                    appData = { courses: [], thresholds: { english: false, cert: false, service: false } };
                     currentFileSha = null;
                     workspace.style.display = 'block';
                     syncUI();
@@ -509,7 +586,7 @@
                 const parsed = JSON.parse(decodedStr);
                 appData = {
                     courses: Array.isArray(parsed.courses) ? parsed.courses : [],
-                    thresholds: parsed.thresholds || { english: true, cert: false, service: false }
+                    thresholds: parsed.thresholds || { english: false, cert: false, service: false }
                 };
                 workspace.style.display = 'block';
                 syncUI();
@@ -577,26 +654,58 @@
             renderCourses();
         }
 
+        function setMetric(id, current, target) {
+            const el = document.getElementById(id);
+            el.textContent = `${current} / ${target}`;
+            el.style.color = current >= target ? 'var(--pass-color)' : 'var(--accent-color)';
+        }
+
         function renderSummary() {
-            let total = 0, commonReq = 0, majorReq = 0, majorElec = 0, genFree = 0;
+            let total = 0;
+            let common = 0, foreign = 0, pe = 0;
+            let genEd = 0;
+            let geMap = {
+                '經典與當代社會': 0,
+                '生命與社會關懷': 0,
+                '歷史文明與藝術': 0,
+                '科學技術與社會': 0
+            };
+            let collegeReq = 0, majorReq = 0, majorElec = 0;
 
             appData.courses.forEach(c => {
                 const cr = Number(c.credits) || 0;
                 total += cr;
-                if (c.category === '共同必修') commonReq += cr;
-                else if (c.category === '專業必修') majorReq += cr;
-                else if (c.category === '專業選修') majorElec += cr;
-                else genFree += cr;
+
+                if (c.category === '共同必修') {
+                    common += cr;
+                    if (c.subCategory === '外語') foreign += cr;
+                    if (c.subCategory === '體育') pe += cr;
+                } else if (c.category === '通識') {
+                    genEd += cr;
+                    if (c.subCategory && Object.prototype.hasOwnProperty.call(geMap, c.subCategory)) {
+                        geMap[c.subCategory] += cr;
+                    }
+                } else if (c.category === '院必修') {
+                    collegeReq += cr;
+                } else if (c.category === '專業必修') {
+                    majorReq += cr;
+                } else if (c.category === '專業選修') {
+                    majorElec += cr;
+                }
             });
 
-            const totalEl = document.getElementById('sumTotal');
-            totalEl.textContent = `${total} / ${TARGET_TOTAL}`;
-            totalEl.style.color = total >= TARGET_TOTAL ? 'var(--pass-color)' : 'var(--accent-color)';
+            setMetric('sumTotal', total, TARGETS.total);
+            setMetric('sumCommon', common, TARGETS.common);
+            document.getElementById('subCommon').textContent = `外語 ${foreign}/${TARGETS.foreign}・體育 ${pe}/${TARGETS.pe}`;
+            setMetric('sumGenEd', genEd, TARGETS.genEd);
+            setMetric('sumCollegeReq', collegeReq, TARGETS.collegeReq);
+            setMetric('sumMajorReq', majorReq, TARGETS.majorReq);
+            setMetric('sumMajorElec', majorElec, TARGETS.majorElec);
 
-            document.getElementById('sumCommonReq').textContent = commonReq;
-            document.getElementById('sumMajorReq').textContent = majorReq;
-            document.getElementById('sumMajorElec').textContent = majorElec;
-            document.getElementById('sumGenFree').textContent = genFree;
+            setMetric('ge1', geMap['經典與當代社會'], TARGETS.geEach);
+            setMetric('ge2', geMap['生命與社會關懷'], TARGETS.geEach);
+            setMetric('ge3', geMap['歷史文明與藝術'], TARGETS.geEach);
+            setMetric('ge4', geMap['科學技術與社會'], TARGETS.geEach);
         }
 
         function renderCourses() {
@@ -608,7 +717,7 @@
                 .filter(c => semFilter === 'ALL' || c.semester === semFilter);
 
             if (list.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: var(--hint-color); padding: 16px;">無資料</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--hint-color); padding: 16px;">無資料</td></tr>';
                 return;
             }
 
@@ -618,6 +727,7 @@
                 tr.innerHTML = `
                     <td>${c.semester}</td>
                     <td>${c.category}</td>
+                    <td>${c.subCategory || '-'}</td>
                     <td>${c.name}</td>
                     <td>${c.credits}</td>
                     <td><button class="btn btn-del" onclick="deleteCourse(${c.idx})">刪除</button></td>
@@ -629,6 +739,7 @@
         function addCourse() {
             const semester = document.getElementById('courseSem').value;
             const category = document.getElementById('courseCat').value;
+            const subCategory = SUB_OPTIONS[category] ? document.getElementById('courseSubCat').value : '';
             const name = document.getElementById('courseName').value.trim();
             const credits = Number(document.getElementById('courseCredits').value);
 
@@ -637,7 +748,7 @@
                 return;
             }
 
-            const newCourses = [...appData.courses, { semester, category, name, credits }];
+            const newCourses = [...appData.courses, { semester, category, subCategory, name, credits }];
             document.getElementById('courseName').value = '';
             pushData({ ...appData, courses: newCourses }, `Add course: ${name}`);
         }
@@ -666,6 +777,7 @@
             const rows = appData.courses.map(c => ({
                 '學期': c.semester,
                 '類別': c.category,
+                '細項': c.subCategory || '',
                 '課程名稱': c.name,
                 '學分': Number(c.credits)
             }));
@@ -683,6 +795,7 @@
         });
 
         window.addEventListener('DOMContentLoaded', () => {
+            updateSubOptions();
             const cfg = getConfig();
             document.getElementById('ghOwner').value = cfg.owner;
             document.getElementById('ghRepo').value = cfg.repo;
