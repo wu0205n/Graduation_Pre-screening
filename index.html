@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>畢業預審</title>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+    <style>
+        :root {
+            --bg-color: #121212;
+            --text-color: #e0e0e0;
+            --container-bg: #1e1e1e;
+            --border-color: #444444;
+            --input-bg: #2d2d2d;
+            --input-text: #e0e0e0;
+            --primary-btn: #27ae60;
+            --primary-hover: #2ecc71;
+            --secondary-btn: #2980b9;
+            --secondary-hover: #3498db;
+            --danger-btn: #c0392b;
+            --danger-hover: #e74c3c;
+            --accent-color: #5dade2;
+            --hint-color: #aaaaaa;
+            --pass-color: #2ecc71;
+            --warn-color: #f39c12;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+            font-size: 18px;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--accent-color);
+            margin-bottom: 10px;
+        }
+
+        .status-bar {
+            text-align: center;
+            margin-bottom: 16px;
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 14px;
+            border-radius: 20px;
+            background-color: var(--container-bg);
+            border: 1px solid var(--border-color);
+        }
+
+        .container {
+            background-color: var(--container-bg);
+            padding: 20px 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            margin-bottom: 20px;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .summary-card {
+            background-color: var(--container-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 14px;
+            text-align: center;
+        }
+
+        .summary-title {
+            font-size: 14px;
+            color: var(--hint-color);
+            margin-bottom: 4px;
+        }
+
+        .summary-value {
+            font-size: 22px;
+            font-weight: bold;
+            color: var(--accent-color);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 6px;
+            font-size: 15px;
+            color: var(--hint-color);
+        }
+
+        input[type="text"], input[type="number"], input[type="password"], select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid var(--border-color);
+            background-color: var(--input-bg);
+            color: var(--input-text);
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 17px;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent-color);
+        }
+
+        .btn {
+            padding: 11px 18px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 17px;
+            font-weight: bold;
+            color: white;
+            transition: background-color 0.2s;
+        }
+
+        .btn-add {
+            background-color: var(--primary-btn);
+            width: 100%;
+        }
+        .btn-add:hover { background-color: var(--primary-hover); }
+
+        .btn-sync {
+            background-color: var(--secondary-btn);
+            font-size: 14px;
+            padding: 8px 12px;
+        }
+        .btn-sync:hover { background-color: var(--secondary-hover); }
+
+        .btn-del {
+            background-color: var(--danger-btn);
+            font-size: 14px;
+            padding: 5px 10px;
+        }
+        .btn-del:hover { background-color: var(--danger-hover); }
+
+        .btn-logout {
+            background-color: #555555;
+            font-size: 14px;
+            padding: 6px 12px;
+            margin-top: 10px;
+            width: 100%;
+        }
+        .btn-logout:hover { background-color: #777777; }
+
+        .list-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .toolbar select {
+            padding: 7px 10px;
+            font-size: 15px;
+            width: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 8px;
+        }
+
+        th, td {
+            padding: 11px 8px;
+            text-align: left;
+            border-bottom: 1px solid #2c2c2c;
+        }
+
+        th {
+            color: var(--hint-color);
+            font-size: 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .auth-panel {
+            border: 1px solid #3d566e;
+        }
+
+        .auth-toggle {
+            background: none;
+            border: none;
+            color: var(--hint-color);
+            cursor: pointer;
+            font-size: 15px;
+            text-decoration: underline;
+            display: block;
+            margin: 0 auto 14px auto;
+        }
+
+        .threshold-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 10px;
+            border-top: 1px solid #2c2c2c;
+            margin-top: 10px;
+        }
+
+        .threshold-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 16px;
+        }
+
+        input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        @media (max-width: 600px) {
+            th, td {
+                padding: 9px 5px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>畢業預審</h1>
+    <div class="status-bar">
+        <span id="statusBadge" class="status-badge">⚪ 等待金鑰</span>
+    </div>
+
+    <button class="auth-toggle" onclick="toggleAuthPanel()">⚙️ 設定</button>
+
+    <div id="authPanel" class="container auth-panel" style="display: none;">
+        <div class="form-group">
+            <label>帳號</label>
+            <input type="text" id="ghOwner" value="wu0205n">
+        </div>
+        <div class="form-group">
+            <label>資料庫</label>
+            <input type="text" id="ghRepo" value="My_Private_DB">
+        </div>
+        <div class="form-group">
+            <label>Token</label>
+            <input type="password" id="ghToken" placeholder="github_pat_...">
+        </div>
+        <button class="btn btn-add" style="background-color: var(--secondary-btn);" onclick="saveAuthAndLoad()">連線</button>
+        <button class="btn btn-logout" onclick="clearAuth()">登出</button>
+    </div>
+
+    <div id="mainWorkspace" style="display: none;">
+        <div class="summary-grid">
+            <div class="summary-card">
+                <div class="summary-title">總學分 (目標 128)</div>
+                <div id="sumTotal" class="summary-value">0 / 128</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-title">共同必修</div>
+                <div id="sumCommonReq" class="summary-value">0</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-title">專業必修</div>
+                <div id="sumMajorReq" class="summary-value">0</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-title">專業選修</div>
+                <div id="sumMajorElec" class="summary-value">0</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-title">通識 / 自由</div>
+                <div id="sumGenFree" class="summary-value">0</div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="form-row">
+                <div>
+                    <label>學期</label>
+                    <select id="courseSem">
+                        <option value="抵免/轉學">抵免/轉學</option>
+                        <option value="114-2">114-2</option>
+                        <option value="115-1">115-1</option>
+                        <option value="115-2">115-2</option>
+                        <option value="116-1">116-1</option>
+                        <option value="116-2">116-2</option>
+                    </select>
+                </div>
+                <div>
+                    <label>類別</label>
+                    <select id="courseCat">
+                        <option value="共同必修">共同必修</option>
+                        <option value="專業必修">專業必修</option>
+                        <option value="專業選修">專業選修</option>
+                        <option value="通識">通識</option>
+                        <option value="自由選修">自由選修</option>
+                    </select>
+                </div>
+                <div>
+                    <label>課程名稱</label>
+                    <input type="text" id="courseName" placeholder="課程名稱">
+                </div>
+                <div>
+                    <label>學分</label>
+                    <input type="number" id="courseCredits" value="3" min="0" max="10" step="1">
+                </div>
+            </div>
+            <button class="btn btn-add" onclick="addCourse()">新增</button>
+
+            <div class="threshold-row">
+                <label class="threshold-item">
+                    <input type="checkbox" id="chkEnglish" onchange="toggleThreshold()"> 英文門檻 (TOEIC 225)
+                </label>
+                <label class="threshold-item">
+                    <input type="checkbox" id="chkCert" onchange="toggleThreshold()"> 專業證照門檻
+                </label>
+                <label class="threshold-item">
+                    <input type="checkbox" id="chkService" onchange="toggleThreshold()"> 服務學習 / 體育
+                </label>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="list-header">
+                <strong style="font-size: 20px;">修課清單</strong>
+                <div class="toolbar">
+                    <select id="filterSem" onchange="renderCourses()">
+                        <option value="ALL">全部學期</option>
+                        <option value="抵免/轉學">抵免/轉學</option>
+                        <option value="114-2">114-2</option>
+                        <option value="115-1">115-1</option>
+                        <option value="115-2">115-2</option>
+                        <option value="116-1">116-1</option>
+                        <option value="116-2">116-2</option>
+                    </select>
+                    <button class="btn btn-sync" onclick="exportExcel()">匯出 Excel</button>
+                    <button class="btn btn-sync" onclick="fetchData()">重新整理</button>
+                </div>
+            </div>
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>學期</th>
+                            <th>類別</th>
+                            <th>課程名稱</th>
+                            <th>學分</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="courseList">
+                        <tr><td colspan="5" style="text-align: center; color: var(--hint-color);">無資料</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const FILE_PATH = 'credits.json';
+        const TARGET_TOTAL = 128;
+        let appData = {
+            courses: [],
+            thresholds: {
+                english: true,
+                cert: false,
+                service: false
+            }
+        };
+        let currentFileSha = null;
+
+        function utf8ToBase64(str) {
+            const bytes = new TextEncoder().encode(str);
+            let binString = '';
+            for (let i = 0; i < bytes.byteLength; i++) {
+                binString += String.fromCharCode(bytes[i]);
+            }
+            return btoa(binString);
+        }
+
+        function base64ToUtf8(base64) {
+            const binString = atob(base64.replace(/\s/g, ''));
+            const bytes = new Uint8Array(binString.length);
+            for (let i = 0; i < binString.length; i++) {
+                bytes[i] = binString.charCodeAt(i);
+            }
+            return new TextDecoder().decode(bytes);
+        }
+
+        function setStatus(text, color = '#e0e0e0') {
+            const badge = document.getElementById('statusBadge');
+            badge.textContent = text;
+            badge.style.color = color;
+        }
+
+        function toggleAuthPanel() {
+            const panel = document.getElementById('authPanel');
+            panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+        }
+
+        function getConfig() {
+            return {
+                owner: localStorage.getItem('gh_owner') || 'wu0205n',
+                repo: localStorage.getItem('gh_repo') || 'My_Private_DB',
+                token: localStorage.getItem('gh_token') || ''
+            };
+        }
+
+        function saveAuthAndLoad() {
+            const owner = document.getElementById('ghOwner').value.trim();
+            const repo = document.getElementById('ghRepo').value.trim();
+            const token = document.getElementById('ghToken').value.trim();
+
+            if (!owner || !repo || !token) {
+                alert('請填寫完整');
+                return;
+            }
+
+            localStorage.setItem('gh_owner', owner);
+            localStorage.setItem('gh_repo', repo);
+            localStorage.setItem('gh_token', token);
+
+            document.getElementById('authPanel').style.display = 'none';
+            fetchData();
+        }
+
+        function clearAuth() {
+            if (!confirm('確定登出？')) return;
+            localStorage.removeItem('gh_token');
+            document.getElementById('ghToken').value = '';
+            appData = { courses: [], thresholds: { english: true, cert: false, service: false } };
+            currentFileSha = null;
+            document.getElementById('mainWorkspace').style.display = 'none';
+            document.getElementById('authPanel').style.display = 'block';
+            setStatus('🔒 已登出', '#f39c12');
+        }
+
+        async function fetchData() {
+            const cfg = getConfig();
+            const workspace = document.getElementById('mainWorkspace');
+
+            if (!cfg.token) {
+                workspace.style.display = 'none';
+                document.getElementById('authPanel').style.display = 'block';
+                setStatus('🔒 未驗證', '#f39c12');
+                return;
+            }
+
+            setStatus('🔄 同步中...', '#3498db');
+            const apiUrl = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${FILE_PATH}?t=${Date.now()}`;
+
+            try {
+                const res = await fetch(apiUrl, {
+                    headers: {
+                        'Authorization': `Bearer ${cfg.token}`,
+                        'Accept': 'application/vnd.github.v3+json'
+                    }
+                });
+
+                if (res.status === 404) {
+                    appData = { courses: [], thresholds: { english: true, cert: false, service: false } };
+                    currentFileSha = null;
+                    workspace.style.display = 'block';
+                    syncUI();
+                    setStatus('🟢 已連線', '#2ecc71');
+                    return;
+                }
+
+                if (!res.ok) {
+                    throw new Error(`HTTP ${res.status}`);
+                }
+
+                const data = await res.json();
+                currentFileSha = data.sha;
+                const decodedStr = base64ToUtf8(data.content);
+                const parsed = JSON.parse(decodedStr);
+                appData = {
+                    courses: Array.isArray(parsed.courses) ? parsed.courses : [],
+                    thresholds: parsed.thresholds || { english: true, cert: false, service: false }
+                };
+                workspace.style.display = 'block';
+                syncUI();
+                setStatus('🟢 已同步', '#2ecc71');
+            } catch (err) {
+                console.error(err);
+                workspace.style.display = 'none';
+                document.getElementById('authPanel').style.display = 'block';
+                setStatus('❌ 失敗：' + err.message, '#e74c3c');
+            }
+        }
+
+        async function pushData(newData, actionMsg) {
+            const cfg = getConfig();
+            if (!cfg.token) {
+                alert('請先輸入 Token');
+                return;
+            }
+
+            setStatus('⏳ 儲存中...', '#f39c12');
+            const apiUrl = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${FILE_PATH}`;
+            const jsonStr = JSON.stringify(newData, null, 2);
+            const base64Content = utf8ToBase64(jsonStr);
+
+            const bodyPayload = {
+                message: actionMsg || 'Update credits.json',
+                content: base64Content
+            };
+            if (currentFileSha) {
+                bodyPayload.sha = currentFileSha;
+            }
+
+            try {
+                const res = await fetch(apiUrl, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${cfg.token}`,
+                        'Accept': 'application/vnd.github.v3+json',
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(bodyPayload)
+                });
+
+                if (!res.ok) {
+                    throw new Error(`HTTP ${res.status}`);
+                }
+
+                const result = await res.json();
+                currentFileSha = result.content.sha;
+                appData = newData;
+                syncUI();
+                setStatus('🟢 已同步', '#2ecc71');
+            } catch (err) {
+                console.error(err);
+                setStatus('❌ 失敗：' + err.message, '#e74c3c');
+                alert('儲存失敗');
+            }
+        }
+
+        function syncUI() {
+            document.getElementById('chkEnglish').checked = !!appData.thresholds.english;
+            document.getElementById('chkCert').checked = !!appData.thresholds.cert;
+            document.getElementById('chkService').checked = !!appData.thresholds.service;
+            renderSummary();
+            renderCourses();
+        }
+
+        function renderSummary() {
+            let total = 0, commonReq = 0, majorReq = 0, majorElec = 0, genFree = 0;
+
+            appData.courses.forEach(c => {
+                const cr = Number(c.credits) || 0;
+                total += cr;
+                if (c.category === '共同必修') commonReq += cr;
+                else if (c.category === '專業必修') majorReq += cr;
+                else if (c.category === '專業選修') majorElec += cr;
+                else genFree += cr;
+            });
+
+            const totalEl = document.getElementById('sumTotal');
+            totalEl.textContent = `${total} / ${TARGET_TOTAL}`;
+            totalEl.style.color = total >= TARGET_TOTAL ? 'var(--pass-color)' : 'var(--accent-color)';
+
+            document.getElementById('sumCommonReq').textContent = commonReq;
+            document.getElementById('sumMajorReq').textContent = majorReq;
+            document.getElementById('sumMajorElec').textContent = majorElec;
+            document.getElementById('sumGenFree').textContent = genFree;
+        }
+
+        function renderCourses() {
+            const semFilter = document.getElementById('filterSem').value;
+            const tbody = document.getElementById('courseList');
+
+            const list = appData.courses
+                .map((c, idx) => ({ ...c, idx }))
+                .filter(c => semFilter === 'ALL' || c.semester === semFilter);
+
+            if (list.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: var(--hint-color); padding: 16px;">無資料</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = '';
+            list.forEach(c => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${c.semester}</td>
+                    <td>${c.category}</td>
+                    <td>${c.name}</td>
+                    <td>${c.credits}</td>
+                    <td><button class="btn btn-del" onclick="deleteCourse(${c.idx})">刪除</button></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function addCourse() {
+            const semester = document.getElementById('courseSem').value;
+            const category = document.getElementById('courseCat').value;
+            const name = document.getElementById('courseName').value.trim();
+            const credits = Number(document.getElementById('courseCredits').value);
+
+            if (!name || isNaN(credits) || credits < 0) {
+                alert('請填寫課程名稱與學分');
+                return;
+            }
+
+            const newCourses = [...appData.courses, { semester, category, name, credits }];
+            document.getElementById('courseName').value = '';
+            pushData({ ...appData, courses: newCourses }, `Add course: ${name}`);
+        }
+
+        function deleteCourse(idx) {
+            const target = appData.courses[idx];
+            if (!confirm(`刪除「${target.name}」？`)) return;
+            const newCourses = appData.courses.filter((_, i) => i !== idx);
+            pushData({ ...appData, courses: newCourses }, `Delete course: ${target.name}`);
+        }
+
+        function toggleThreshold() {
+            const newThresholds = {
+                english: document.getElementById('chkEnglish').checked,
+                cert: document.getElementById('chkCert').checked,
+                service: document.getElementById('chkService').checked
+            };
+            pushData({ ...appData, thresholds: newThresholds }, 'Update thresholds');
+        }
+
+        function exportExcel() {
+            if (!appData.courses || appData.courses.length === 0) {
+                alert('無資料可匯出');
+                return;
+            }
+            const rows = appData.courses.map(c => ({
+                '學期': c.semester,
+                '類別': c.category,
+                '課程名稱': c.name,
+                '學分': Number(c.credits)
+            }));
+            const ws = XLSX.utils.json_to_sheet(rows);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, '修課紀錄');
+            XLSX.writeFile(wb, '畢業預審.xlsx');
+        }
+
+        document.getElementById('courseName').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                addCourse();
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const cfg = getConfig();
+            document.getElementById('ghOwner').value = cfg.owner;
+            document.getElementById('ghRepo').value = cfg.repo;
+            document.getElementById('ghToken').value = cfg.token;
+            fetchData();
+        });
+    </script>
+</body>
+</html>
