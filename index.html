@@ -378,15 +378,40 @@
             flex-shrink: 0;
         }
 
+        .ge-sub {
+            margin-top: 6px;
+            font-size: 11px;
+            line-height: 1.4;
+            color: var(--muted);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .ge-sub-parts {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1px 8px;
+        }
+
+        .ge-sub-parts span {
+            white-space: nowrap;
+        }
+
         /* Add Course Form */
         .course-form {
             display: grid;
-            grid-template-columns: 124px 116px 156px 1fr 78px auto;
+            grid-template-columns: 112px 104px 236px 1fr 68px auto;
             gap: 10px;
         }
 
         .course-form.no-sub {
-            grid-template-columns: 124px 116px 1fr 78px auto;
+            grid-template-columns: 112px 104px 1fr 68px auto;
+        }
+
+        @media (min-width: 821px) {
+            .course-form select {
+                font-size: 14px;
+                padding: 0 10px;
+            }
         }
 
         /* Course List */
@@ -723,6 +748,7 @@
                         <span id="ge1" class="metric-val">0 / 4</span>
                     </div>
                     <div class="bar bar-sm"><div id="barGe1" class="bar-fill"></div></div>
+                    <div class="ge-sub ge-sub-parts"><span>經典閱讀與書寫 2</span><span>中文表達與溝通 2</span></div>
                 </div>
                 <div class="metric ge-card">
                     <div class="metric-head">
@@ -730,6 +756,7 @@
                         <span id="ge2" class="metric-val">0 / 4</span>
                     </div>
                     <div class="bar bar-sm"><div id="barGe2" class="bar-fill"></div></div>
+                    <div class="ge-sub">社會科學領域・2×2</div>
                 </div>
                 <div class="metric ge-card">
                     <div class="metric-head">
@@ -737,6 +764,7 @@
                         <span id="ge3" class="metric-val">0 / 4</span>
                     </div>
                     <div class="bar bar-sm"><div id="barGe3" class="bar-fill"></div></div>
+                    <div class="ge-sub">人文藝術領域・2×2</div>
                 </div>
                 <div class="metric ge-card">
                     <div class="metric-head">
@@ -744,6 +772,7 @@
                         <span id="ge4" class="metric-val">0 / 4</span>
                     </div>
                     <div class="bar bar-sm"><div id="barGe4" class="bar-fill"></div></div>
+                    <div class="ge-sub">自然科學領域・2×2</div>
                 </div>
             </section>
 
@@ -830,8 +859,16 @@
         };
 
         const SUB_OPTIONS = {
-            '共同必修': ['外語', '體育'],
-            '通識': ['經典與當代社會', '生命與社會關懷', '歷史文明與藝術', '科學技術與社會']
+            '共同必修': [
+                { value: '外語', label: '外語' },
+                { value: '體育', label: '體育' }
+            ],
+            '通識': [
+                { value: '經典與當代社會', label: '經典與當代社會（經典/中文）' },
+                { value: '生命與社會關懷', label: '生命與社會關懷（社會科學）' },
+                { value: '歷史文明與藝術', label: '歷史文明與藝術（人文藝術）' },
+                { value: '科學技術與社會', label: '科學技術與社會（自然科學）' }
+            ]
         };
 
         let appData = {
@@ -945,8 +982,8 @@
                 subSelect.innerHTML = '';
                 SUB_OPTIONS[cat].forEach(opt => {
                     const el = document.createElement('option');
-                    el.value = opt;
-                    el.textContent = opt;
+                    el.value = opt.value;
+                    el.textContent = opt.label;
                     subSelect.appendChild(el);
                 });
             } else {
