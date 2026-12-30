@@ -7,346 +7,826 @@
     <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
     <style>
         :root {
-            --bg-color: #121212;
-            --text-color: #e0e0e0;
-            --container-bg: #1e1e1e;
-            --border-color: #444444;
-            --input-bg: #2d2d2d;
-            --input-text: #e0e0e0;
-            --primary-btn: #27ae60;
-            --primary-hover: #2ecc71;
-            --secondary-btn: #2980b9;
-            --secondary-hover: #3498db;
-            --danger-btn: #c0392b;
-            --danger-hover: #e74c3c;
-            --accent-color: #5dade2;
-            --hint-color: #aaaaaa;
-            --pass-color: #2ecc71;
-            --warn-color: #f39c12;
+            color-scheme: dark;
+            --bg: #0d0f12;
+            --surface: #15181e;
+            --surface-2: #1c2028;
+            --border: #252a34;
+            --border-strong: #323946;
+            --text: #f1f5f9;
+            --muted: #8b95a5;
+            --accent: #60a5fa;
+            --accent-hover: #3b82f6;
+            --green: #34d399;
+            --green-bg: rgba(52, 211, 153, 0.14);
+            --red: #f87171;
+            --red-bg: rgba(248, 113, 113, 0.14);
+            --amber: #fbbf24;
+            --radius: 10px;
+            --radius-sm: 7px;
         }
 
+        * { box-sizing: border-box; }
+
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            max-width: 960px;
-            margin: 0 auto;
-            padding: 20px;
+            margin: 0;
+            padding: 20px 16px 40px;
+            background: var(--bg);
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+            font-size: 15px;
             line-height: 1.5;
-            font-size: 17px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .app {
+            max-width: 920px;
+            margin: 0 auto;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 18px;
+            line-height: 1;
+            flex-shrink: 0;
+            transition: background 0.15s, color 0.15s, border-color 0.15s;
+        }
+        .back-btn:hover {
+            background: var(--surface-2);
+            color: var(--text);
+            border-color: var(--border-strong);
         }
 
         h1 {
-            text-align: center;
-            color: var(--accent-color);
+            margin: 0;
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            white-space: nowrap;
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 0 10px;
+            height: 36px;
+            border-radius: 999px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            font-size: 13px;
+            color: var(--muted);
+            white-space: nowrap;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--muted);
+            flex-shrink: 0;
+        }
+
+        .icon-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--muted);
+            cursor: pointer;
+            transition: background 0.15s, color 0.15s, border-color 0.15s;
+        }
+        .icon-btn:hover {
+            background: var(--surface-2);
+            color: var(--text);
+            border-color: var(--border-strong);
+        }
+        .icon-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+        .icon-btn svg {
+            width: 18px;
+            height: 18px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+            margin-bottom: 14px;
+        }
+
+        .auth-panel {
+            border-color: var(--border-strong);
+        }
+
+        .auth-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1.4fr;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 12px;
+            color: var(--muted);
+            margin-bottom: 5px;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="password"],
+        select {
+            width: 100%;
+            height: 44px;
+            padding: 0 12px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--surface-2);
+            color: var(--text);
+            font-size: 16px;
+            transition: border-color 0.15s;
+        }
+
+        input::placeholder { color: #5b6472; }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .auth-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            height: 44px;
+            padding: 0 16px;
+            border: 1px solid transparent;
+            border-radius: var(--radius-sm);
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.15s, border-color 0.15s, color 0.15s, opacity 0.15s;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #09101a;
+        }
+        .btn-primary:hover:not(:disabled) {
+            background: var(--accent-hover);
+            color: #ffffff;
+        }
+
+        .btn-ghost {
+            background: transparent;
+            border-color: var(--border);
+            color: var(--muted);
+        }
+        .btn-ghost:hover:not(:disabled) {
+            border-color: var(--border-strong);
+            color: var(--text);
+            background: var(--surface-2);
+        }
+
+        .btn-sm {
+            height: 36px;
+            padding: 0 12px;
+            font-size: 13px;
+        }
+
+        .auth-actions .btn-primary { flex: 1; }
+
+        /* Credit Dashboard */
+        .total-card {
+            padding: 14px 16px;
+            margin-bottom: 10px;
+        }
+
+        .total-top {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 12px;
             margin-bottom: 8px;
         }
 
-        .status-bar {
-            text-align: center;
-            margin-bottom: 14px;
-            font-size: 15px;
-            font-weight: bold;
-        }
-
-        .status-badge {
-            display: inline-block;
-            padding: 4px 14px;
-            border-radius: 20px;
-            background-color: var(--container-bg);
-            border: 1px solid var(--border-color);
-        }
-
-        .container {
-            background-color: var(--container-bg);
-            padding: 18px 22px;
-            border-radius: 8px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
-            margin-bottom: 18px;
-        }
-
-        .summary-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        .total-left {
+            display: flex;
+            align-items: baseline;
             gap: 10px;
-            margin-bottom: 12px;
+        }
+
+        .total-label {
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .total-val {
+            font-size: 24px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            color: var(--accent);
+        }
+
+        .total-rem {
+            font-size: 13px;
+            color: var(--muted);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .bar {
+            width: 100%;
+            height: 5px;
+            border-radius: 999px;
+            background: var(--surface-2);
+            overflow: hidden;
+        }
+
+        .bar-sm {
+            height: 3px;
+            margin-top: 8px;
+        }
+
+        .bar-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            background: var(--accent);
+            transition: width 0.25s ease, background-color 0.2s;
+        }
+
+        .bar-fill.pass { background: var(--green); }
+        .pass-text { color: var(--green) !important; }
+
+        .threshold-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+        }
+
+        .pill-check {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            height: 34px;
+            padding: 0 12px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: var(--surface-2);
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            user-select: none;
+            transition: border-color 0.15s, background 0.15s, color 0.15s;
+        }
+
+        .pill-check input {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .pill-check .mark {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            border: 1.5px solid var(--border-strong);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            line-height: 1;
+            color: transparent;
+            transition: border-color 0.15s, background 0.15s, color 0.15s;
+        }
+
+        .pill-check.checked {
+            border-color: rgba(52, 211, 153, 0.45);
+            background: var(--green-bg);
+            color: var(--green);
+        }
+
+        .pill-check.checked .mark {
+            border-color: var(--green);
+            background: var(--green);
+            color: #081510;
+        }
+
+        .cat-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin-bottom: 10px;
         }
 
         .gened-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            grid-template-columns: repeat(4, 1fr);
             gap: 10px;
-        }
-
-        .summary-card {
-            background-color: var(--container-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            padding: 12px;
-            text-align: center;
-        }
-
-        .summary-title {
-            font-size: 14px;
-            color: var(--hint-color);
-            margin-bottom: 4px;
-        }
-
-        .summary-value {
-            font-size: 20px;
-            font-weight: bold;
-            color: var(--accent-color);
-        }
-
-        .summary-sub {
-            font-size: 12px;
-            color: var(--hint-color);
-            margin-top: 2px;
-        }
-
-        .form-row {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            gap: 12px;
             margin-bottom: 14px;
         }
 
-        .form-group {
-            margin-bottom: 12px;
+        .metric {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 12px;
         }
 
-        label {
-            display: block;
-            font-weight: bold;
-            margin-bottom: 5px;
-            font-size: 15px;
-            color: var(--hint-color);
+        .metric-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 6px;
         }
 
-        input[type="text"], input[type="number"], input[type="password"], select {
-            width: 100%;
-            padding: 10px;
-            border: 1px solid var(--border-color);
-            background-color: var(--input-bg);
-            color: var(--input-text);
-            border-radius: 6px;
-            box-sizing: border-box;
-            font-size: 16px;
+        .metric-title {
+            font-size: 12px;
+            color: var(--muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
-        input:focus, select:focus {
-            outline: none;
-            border-color: var(--accent-color);
+        .metric-val {
+            font-size: 18px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            color: var(--accent);
+            margin-top: 4px;
         }
 
-        .btn {
-            padding: 10px 16px;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 16px;
-            font-weight: bold;
-            color: white;
-            transition: background-color 0.2s;
-        }
-
-        .btn-add {
-            background-color: var(--primary-btn);
-            width: 100%;
-        }
-        .btn-add:hover { background-color: var(--primary-hover); }
-
-        .btn-sync {
-            background-color: var(--secondary-btn);
-            font-size: 14px;
-            padding: 7px 12px;
-        }
-        .btn-sync:hover { background-color: var(--secondary-hover); }
-
-        .btn-del {
-            background-color: var(--danger-btn);
-            font-size: 13px;
-            padding: 5px 10px;
-        }
-        .btn-del:hover { background-color: var(--danger-hover); }
-
-        .btn-logout {
-            background-color: #555555;
-            font-size: 14px;
-            padding: 6px 12px;
-            margin-top: 10px;
-            width: 100%;
-        }
-        .btn-logout:hover { background-color: #777777; }
-
-        .list-header {
+        .metric-sub {
             display: flex;
             flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 6px;
+            font-size: 12px;
+            color: var(--muted);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .ge-card {
+            padding: 10px 12px;
+        }
+
+        .ge-card .metric-val {
+            font-size: 15px;
+            margin-top: 0;
+            flex-shrink: 0;
+        }
+
+        /* Add Course Form */
+        .course-form {
+            display: grid;
+            grid-template-columns: 124px 116px 156px 1fr 78px auto;
+            gap: 10px;
+        }
+
+        .course-form.no-sub {
+            grid-template-columns: 124px 116px 1fr 78px auto;
+        }
+
+        /* Course List */
+        .list-card {
+            padding: 0;
+            overflow: hidden;
+        }
+
+        .list-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
             justify-content: space-between;
+            gap: 8px;
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filters select {
+            height: 36px;
+            width: auto;
+            font-size: 14px;
+            padding: 0 10px;
+        }
+
+        .toolbar-right {
+            display: flex;
             align-items: center;
             gap: 10px;
-            margin-bottom: 12px;
-            border-bottom: 1px solid var(--border-color);
-            padding-bottom: 10px;
         }
 
-        .toolbar {
-            display: flex;
-            flex-wrap: wrap;
+        .count-badge {
+            font-size: 13px;
+            color: var(--muted);
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .list-head {
+            display: grid;
+            grid-template-columns: 96px 88px 136px 1fr 56px 40px;
             align-items: center;
-            gap: 8px;
+            gap: 10px;
+            padding: 10px 14px;
+            font-size: 12px;
+            color: var(--muted);
+            border-bottom: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.015);
         }
 
-        .toolbar select {
-            padding: 7px 10px;
+        .list-head .col-cr { text-align: right; }
+
+        .c-row {
+            display: grid;
+            grid-template-columns: 96px 88px 136px 1fr 56px 40px;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 14px;
+            border-bottom: 1px solid var(--border);
+            transition: background 0.12s;
+        }
+        .c-row:last-child { border-bottom: none; }
+        .c-row:hover { background: var(--surface-2); }
+
+        .c-sem {
+            font-size: 13px;
+            color: var(--muted);
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .c-cat {
+            display: inline-flex;
+            width: fit-content;
+            padding: 2px 8px;
+            border-radius: 5px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            font-size: 12px;
+            color: var(--text);
+            white-space: nowrap;
+        }
+
+        .c-sub {
+            font-size: 13px;
+            color: var(--muted);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .c-name {
             font-size: 15px;
-            width: auto;
+            color: var(--text);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
 
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 8px;
-        }
-
-        th, td {
-            padding: 10px 8px;
-            text-align: left;
-            border-bottom: 1px solid #2c2c2c;
-        }
-
-        th {
-            color: var(--hint-color);
+        .c-cr {
+            text-align: right;
             font-size: 15px;
-            border-bottom: 1px solid var(--border-color);
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            color: var(--accent);
+            white-space: nowrap;
         }
 
-        .auth-panel {
-            border: 1px solid #3d566e;
+        .c-meta-mobile {
+            display: none;
         }
 
-        .auth-toggle {
-            background: none;
+        .del-btn {
+            width: 36px;
+            height: 36px;
             border: none;
-            color: var(--hint-color);
+            border-radius: var(--radius-sm);
+            background: transparent;
+            color: var(--muted);
+            font-size: 19px;
+            line-height: 1;
             cursor: pointer;
-            font-size: 15px;
-            text-decoration: underline;
-            display: block;
-            margin: 0 auto 14px auto;
+            justify-self: end;
+            transition: background 0.15s, color 0.15s;
+        }
+        .del-btn:hover:not(:disabled) {
+            background: var(--red-bg);
+            color: var(--red);
         }
 
-        .threshold-row {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 14px;
-            align-items: center;
-            justify-content: space-between;
-            padding-top: 12px;
-            border-top: 1px solid #2c2c2c;
-            margin-top: 12px;
+        .empty {
+            text-align: center;
+            color: var(--muted);
+            padding: 30px 12px;
+            font-size: 14px;
         }
 
-        .threshold-item {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 15px;
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: 24px;
+            transform: translateX(-50%) translateY(16px);
+            padding: 10px 16px;
+            border-radius: 999px;
+            background: #232834;
+            border: 1px solid var(--border-strong);
+            color: var(--text);
+            font-size: 14px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s, transform 0.2s;
+            z-index: 100;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
         }
 
-        input[type="checkbox"] {
-            width: 18px;
-            height: 18px;
-            cursor: pointer;
-        }
-
-        @media (max-width: 600px) {
-            th, td {
-                padding: 8px 5px;
-                font-size: 14px;
+        @media (max-width: 820px) {
+            .cat-grid { grid-template-columns: repeat(3, 1fr); }
+            .gened-grid { grid-template-columns: repeat(2, 1fr); }
+            .course-form,
+            .course-form.no-sub {
+                grid-template-columns: repeat(12, 1fr);
             }
+            #courseSem, #courseCat { grid-column: span 6; }
+            #courseSubCat { grid-column: span 12; }
+            #courseName { grid-column: span 9; }
+            #courseCredits { grid-column: span 3; }
+            .course-form .btn { grid-column: span 12; width: 100%; }
+        }
+
+        @media (max-width: 640px) {
+            body { padding: 14px 12px 32px; }
+            .status-text { max-width: 64px; overflow: hidden; text-overflow: ellipsis; }
+            .auth-grid { grid-template-columns: 1fr; }
+            .cat-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+            .cat-grid .metric-wide { grid-column: 1 / -1; }
+            .gened-grid { gap: 8px; }
+            .metric { padding: 10px 12px; }
+            .metric-val { font-size: 17px; }
+            .list-toolbar { padding: 10px 12px; }
+            .filters { flex: 1; }
+            .filters select { flex: 1; min-width: 110px; }
+            .toolbar-right { width: 100%; justify-content: space-between; }
+            .list-head { display: none; }
+            .c-row {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+                padding: 12px 14px;
+            }
+            .c-sem, .c-cat, .c-sub { display: none; }
+            .c-main-mobile {
+                flex: 1;
+                min-width: 0;
+                display: flex;
+                flex-direction: column;
+                gap: 3px;
+            }
+            .c-meta-mobile {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                gap: 6px;
+                font-size: 12px;
+                color: var(--muted);
+            }
+            .c-meta-mobile .tag {
+                padding: 1px 6px;
+                border-radius: 4px;
+                background: var(--surface-2);
+                border: 1px solid var(--border);
+                color: var(--text);
+            }
+            .c-right-mobile {
+                display: flex;
+                align-items: center;
+                gap: 4px;
+                flex-shrink: 0;
+            }
+            .c-cr::after {
+                content: " 學分";
+                font-size: 12px;
+                font-weight: 400;
+                color: var(--muted);
+            }
+        }
+
+        @media (min-width: 641px) {
+            .c-main-mobile { display: contents; }
+            .c-right-mobile { display: contents; }
         }
     </style>
 </head>
 <body>
+    <div class="app">
+        <header class="topbar">
+            <div class="brand">
+                <a class="back-btn" href="https://wu0205n.github.io/Portal/" title="返回網站捷徑" aria-label="返回網站捷徑">←</a>
+                <h1>畢業預審</h1>
+            </div>
+            <div class="top-actions">
+                <div class="status" id="statusBadge" aria-live="polite">
+                    <span class="dot" id="statusDot"></span>
+                    <span class="status-text" id="statusText">待連線</span>
+                </div>
+                <button class="icon-btn" id="refreshBtn" onclick="fetchData()" title="重新整理" aria-label="重新整理">
+                    <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+                </button>
+                <button class="icon-btn" onclick="toggleAuthPanel()" title="設定" aria-label="設定">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                </button>
+            </div>
+        </header>
 
-    <h1>畢業預審</h1>
-    <div class="status-bar">
-        <span id="statusBadge" class="status-badge">⚪ 等待金鑰</span>
-    </div>
+        <section id="authPanel" class="card auth-panel" style="display: none;">
+            <div class="auth-grid">
+                <div class="field">
+                    <label for="ghOwner">帳號</label>
+                    <input type="text" id="ghOwner" value="wu0205n" autocomplete="username">
+                </div>
+                <div class="field">
+                    <label for="ghRepo">資料庫</label>
+                    <input type="text" id="ghRepo" value="My_Private_DB">
+                </div>
+                <div class="field">
+                    <label for="ghToken">Token</label>
+                    <input type="password" id="ghToken" placeholder="github_pat_..." autocomplete="current-password">
+                </div>
+            </div>
+            <div class="auth-actions">
+                <button class="btn btn-primary" onclick="saveAuthAndLoad()">連線</button>
+                <button class="btn btn-ghost" onclick="clearAuth()">登出</button>
+            </div>
+        </section>
 
-    <button class="auth-toggle" onclick="toggleAuthPanel()">⚙️ 設定</button>
+        <main id="mainWorkspace" style="display: none;">
+            <section class="card total-card">
+                <div class="total-top">
+                    <div class="total-left">
+                        <span class="total-label">總學分</span>
+                        <span id="sumTotal" class="total-val">0 / 128</span>
+                    </div>
+                    <span id="sumRemain" class="total-rem">差 128</span>
+                </div>
+                <div class="bar"><div id="barTotal" class="bar-fill"></div></div>
+                <div class="threshold-pills">
+                    <label class="pill-check" id="pillEnglish">
+                        <input type="checkbox" id="chkEnglish" onchange="toggleThreshold()">
+                        <span class="mark" aria-hidden="true">✓</span>
+                        <span>英文</span>
+                    </label>
+                    <label class="pill-check" id="pillCert">
+                        <input type="checkbox" id="chkCert" onchange="toggleThreshold()">
+                        <span class="mark" aria-hidden="true">✓</span>
+                        <span>證照</span>
+                    </label>
+                    <label class="pill-check" id="pillService">
+                        <input type="checkbox" id="chkService" onchange="toggleThreshold()">
+                        <span class="mark" aria-hidden="true">✓</span>
+                        <span>服務・體育</span>
+                    </label>
+                </div>
+            </section>
 
-    <div id="authPanel" class="container auth-panel" style="display: none;">
-        <div class="form-group">
-            <label>帳號</label>
-            <input type="text" id="ghOwner" value="wu0205n">
-        </div>
-        <div class="form-group">
-            <label>資料庫</label>
-            <input type="text" id="ghRepo" value="My_Private_DB">
-        </div>
-        <div class="form-group">
-            <label>Token</label>
-            <input type="password" id="ghToken" placeholder="github_pat_...">
-        </div>
-        <button class="btn btn-add" style="background-color: var(--secondary-btn);" onclick="saveAuthAndLoad()">連線</button>
-        <button class="btn btn-logout" onclick="clearAuth()">登出</button>
-    </div>
+            <section class="cat-grid">
+                <div class="metric metric-wide">
+                    <div class="metric-title">共同必修</div>
+                    <div id="sumCommon" class="metric-val">0 / 12</div>
+                    <div class="bar bar-sm"><div id="barCommon" class="bar-fill"></div></div>
+                    <div class="metric-sub">
+                        <span id="subForeign">外語 0/8</span>
+                        <span id="subPe">體育 0/4</span>
+                    </div>
+                </div>
+                <div class="metric">
+                    <div class="metric-title">通識</div>
+                    <div id="sumGenEd" class="metric-val">0 / 16</div>
+                    <div class="bar bar-sm"><div id="barGenEd" class="bar-fill"></div></div>
+                </div>
+                <div class="metric">
+                    <div class="metric-title">院必修</div>
+                    <div id="sumCollegeReq" class="metric-val">0 / 4</div>
+                    <div class="bar bar-sm"><div id="barCollegeReq" class="bar-fill"></div></div>
+                </div>
+                <div class="metric">
+                    <div class="metric-title">專業必修</div>
+                    <div id="sumMajorReq" class="metric-val">0 / 52</div>
+                    <div class="bar bar-sm"><div id="barMajorReq" class="bar-fill"></div></div>
+                </div>
+                <div class="metric">
+                    <div class="metric-title">專業選修</div>
+                    <div id="sumMajorElec" class="metric-val">0 / 44</div>
+                    <div class="bar bar-sm"><div id="barMajorElec" class="bar-fill"></div></div>
+                </div>
+            </section>
 
-    <div id="mainWorkspace" style="display: none;">
-        <div class="summary-grid">
-            <div class="summary-card">
-                <div class="summary-title">總學分</div>
-                <div id="sumTotal" class="summary-value">0 / 128</div>
-            </div>
-            <div class="summary-card">
-                <div class="summary-title">共同必修</div>
-                <div id="sumCommon" class="summary-value">0 / 12</div>
-                <div id="subCommon" class="summary-sub">外語 0/8・體育 0/4</div>
-            </div>
-            <div class="summary-card">
-                <div class="summary-title">通識</div>
-                <div id="sumGenEd" class="summary-value">0 / 16</div>
-            </div>
-            <div class="summary-card">
-                <div class="summary-title">院必修</div>
-                <div id="sumCollegeReq" class="summary-value">0 / 4</div>
-            </div>
-            <div class="summary-card">
-                <div class="summary-title">專業必修</div>
-                <div id="sumMajorReq" class="summary-value">0 / 52</div>
-            </div>
-            <div class="summary-card">
-                <div class="summary-title">專業選修</div>
-                <div id="sumMajorElec" class="summary-value">0 / 44</div>
-            </div>
-        </div>
+            <section class="gened-grid">
+                <div class="metric ge-card">
+                    <div class="metric-head">
+                        <span class="metric-title">經典與當代社會</span>
+                        <span id="ge1" class="metric-val">0 / 4</span>
+                    </div>
+                    <div class="bar bar-sm"><div id="barGe1" class="bar-fill"></div></div>
+                </div>
+                <div class="metric ge-card">
+                    <div class="metric-head">
+                        <span class="metric-title">生命與社會關懷</span>
+                        <span id="ge2" class="metric-val">0 / 4</span>
+                    </div>
+                    <div class="bar bar-sm"><div id="barGe2" class="bar-fill"></div></div>
+                </div>
+                <div class="metric ge-card">
+                    <div class="metric-head">
+                        <span class="metric-title">歷史文明與藝術</span>
+                        <span id="ge3" class="metric-val">0 / 4</span>
+                    </div>
+                    <div class="bar bar-sm"><div id="barGe3" class="bar-fill"></div></div>
+                </div>
+                <div class="metric ge-card">
+                    <div class="metric-head">
+                        <span class="metric-title">科學技術與社會</span>
+                        <span id="ge4" class="metric-val">0 / 4</span>
+                    </div>
+                    <div class="bar bar-sm"><div id="barGe4" class="bar-fill"></div></div>
+                </div>
+            </section>
 
-        <div class="gened-grid" style="margin-bottom: 18px;">
-            <div class="summary-card">
-                <div class="summary-title">經典與當代社會</div>
-                <div id="ge1" class="summary-value">0 / 4</div>
-            </div>
-            <div class="summary-card">
-                <div class="summary-title">生命與社會關懷</div>
-                <div id="ge2" class="summary-value">0 / 4</div>
-            </div>
-            <div class="summary-card">
-                <div class="summary-title">歷史文明與藝術</div>
-                <div id="ge3" class="summary-value">0 / 4</div>
-            </div>
-            <div class="summary-card">
-                <div class="summary-title">科學技術與社會</div>
-                <div id="ge4" class="summary-value">0 / 4</div>
-            </div>
-        </div>
-
-        <div class="container">
-            <div class="form-row">
-                <div>
-                    <label>學期</label>
-                    <select id="courseSem">
+            <section class="card">
+                <div id="courseForm" class="course-form">
+                    <select id="courseSem" aria-label="學期">
                         <option value="抵免/轉學">抵免/轉學</option>
                         <option value="114-2">114-2</option>
                         <option value="115-1">115-1</option>
@@ -354,84 +834,66 @@
                         <option value="116-1">116-1</option>
                         <option value="116-2">116-2</option>
                     </select>
-                </div>
-                <div>
-                    <label>類別</label>
-                    <select id="courseCat" onchange="updateSubOptions()">
+                    <select id="courseCat" onchange="updateSubOptions()" aria-label="類別">
                         <option value="共同必修">共同必修</option>
                         <option value="通識">通識</option>
                         <option value="院必修">院必修</option>
                         <option value="專業必修">專業必修</option>
                         <option value="專業選修">專業選修</option>
                     </select>
-                </div>
-                <div id="subCatBox">
-                    <label>細項</label>
-                    <select id="courseSubCat"></select>
-                </div>
-                <div>
-                    <label>課程名稱</label>
+                    <select id="courseSubCat" class="span-full" aria-label="細項"></select>
                     <input type="text" id="courseName" placeholder="課程名稱">
+                    <input type="number" id="courseCredits" value="3" min="0" max="10" step="1" inputmode="numeric" placeholder="學分" aria-label="學分">
+                    <button class="btn btn-primary" id="addBtn" onclick="addCourse()">新增</button>
                 </div>
-                <div>
-                    <label>學分</label>
-                    <input type="number" id="courseCredits" value="3" min="0" max="10" step="1">
-                </div>
-            </div>
-            <button class="btn btn-add" onclick="addCourse()">新增</button>
+            </section>
 
-            <div class="threshold-row">
-                <label class="threshold-item">
-                    <input type="checkbox" id="chkEnglish" onchange="toggleThreshold()"> 英文門檻
-                </label>
-                <label class="threshold-item">
-                    <input type="checkbox" id="chkCert" onchange="toggleThreshold()"> 證照門檻
-                </label>
-                <label class="threshold-item">
-                    <input type="checkbox" id="chkService" onchange="toggleThreshold()"> 服務 / 體育門檻
-                </label>
-            </div>
-        </div>
-
-        <div class="container">
-            <div class="list-header">
-                <strong style="font-size: 20px;">修課清單</strong>
-                <div class="toolbar">
-                    <select id="filterSem" onchange="renderCourses()">
-                        <option value="ALL">全部學期</option>
-                        <option value="抵免/轉學">抵免/轉學</option>
-                        <option value="114-2">114-2</option>
-                        <option value="115-1">115-1</option>
-                        <option value="115-2">115-2</option>
-                        <option value="116-1">116-1</option>
-                        <option value="116-2">116-2</option>
-                    </select>
-                    <button class="btn btn-sync" onclick="exportExcel()">匯出 Excel</button>
-                    <button class="btn btn-sync" onclick="fetchData()">重新整理</button>
+            <section class="card list-card">
+                <div class="list-toolbar">
+                    <div class="filters">
+                        <select id="filterSem" onchange="renderCourses()" aria-label="篩選學期">
+                            <option value="ALL">全部學期</option>
+                            <option value="抵免/轉學">抵免/轉學</option>
+                            <option value="114-2">114-2</option>
+                            <option value="115-1">115-1</option>
+                            <option value="115-2">115-2</option>
+                            <option value="116-1">116-1</option>
+                            <option value="116-2">116-2</option>
+                        </select>
+                        <select id="filterCat" onchange="renderCourses()" aria-label="篩選類別">
+                            <option value="ALL">全部類別</option>
+                            <option value="共同必修">共同必修</option>
+                            <option value="通識">通識</option>
+                            <option value="院必修">院必修</option>
+                            <option value="專業必修">專業必修</option>
+                            <option value="專業選修">專業選修</option>
+                        </select>
+                    </div>
+                    <div class="toolbar-right">
+                        <span id="courseCount" class="count-badge">0 門・0 學分</span>
+                        <button type="button" class="btn btn-ghost btn-sm" onclick="exportExcel()">匯出 Excel</button>
+                    </div>
                 </div>
-            </div>
-            <div style="overflow-x: auto;">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>學期</th>
-                            <th>類別</th>
-                            <th>細項</th>
-                            <th>課程名稱</th>
-                            <th>學分</th>
-                            <th>操作</th>
-                        </tr>
-                    </thead>
-                    <tbody id="courseList">
-                        <tr><td colspan="6" style="text-align: center; color: var(--hint-color);">無資料</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
+                <div class="list-head">
+                    <span>學期</span>
+                    <span>類別</span>
+                    <span>細項</span>
+                    <span>課程</span>
+                    <span class="col-cr">學分</span>
+                    <span></span>
+                </div>
+                <div id="courseList">
+                    <div class="empty">無資料</div>
+                </div>
+            </section>
+        </main>
     </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
     <script>
         const FILE_PATH = 'credits.json';
+        const DEFAULT_SEMESTERS = ['抵免/轉學', '114-2', '115-1', '115-2', '116-1', '116-2'];
         const TARGETS = {
             total: 128,
             common: 12,
@@ -458,6 +920,8 @@
             }
         };
         let currentFileSha = null;
+        let isBusy = false;
+        let toastTimer = null;
 
         function utf8ToBase64(str) {
             const bytes = new TextEncoder().encode(str);
@@ -477,10 +941,36 @@
             return new TextDecoder().decode(bytes);
         }
 
-        function setStatus(text, color = '#e0e0e0') {
-            const badge = document.getElementById('statusBadge');
-            badge.textContent = text;
-            badge.style.color = color;
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+        }
+
+        function setStatus(text, tone = 'muted') {
+            const colors = {
+                muted: 'var(--muted)',
+                ok: 'var(--green)',
+                sync: 'var(--accent)',
+                warn: 'var(--amber)',
+                err: 'var(--red)'
+            };
+            document.getElementById('statusText').textContent = text;
+            document.getElementById('statusDot').style.background = colors[tone] || colors.muted;
+        }
+
+        function setBusy(flag) {
+            isBusy = flag;
+            const addBtn = document.getElementById('addBtn');
+            const refreshBtn = document.getElementById('refreshBtn');
+            if (addBtn) addBtn.disabled = flag;
+            if (refreshBtn) refreshBtn.disabled = flag;
+            ['chkEnglish', 'chkCert', 'chkService'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.disabled = flag;
+            });
         }
 
         function toggleAuthPanel() {
@@ -502,7 +992,7 @@
             const token = document.getElementById('ghToken').value.trim();
 
             if (!owner || !repo || !token) {
-                alert('請填寫完整');
+                showToast('請填寫完整');
                 return;
             }
 
@@ -522,16 +1012,17 @@
             currentFileSha = null;
             document.getElementById('mainWorkspace').style.display = 'none';
             document.getElementById('authPanel').style.display = 'block';
-            setStatus('🔒 已登出', '#f39c12');
+            setStatus('已登出', 'warn');
         }
 
         function updateSubOptions() {
             const cat = document.getElementById('courseCat').value;
-            const subBox = document.getElementById('subCatBox');
+            const form = document.getElementById('courseForm');
             const subSelect = document.getElementById('courseSubCat');
 
             if (SUB_OPTIONS[cat]) {
-                subBox.style.display = 'block';
+                subSelect.style.display = '';
+                form.classList.remove('no-sub');
                 subSelect.innerHTML = '';
                 SUB_OPTIONS[cat].forEach(opt => {
                     const el = document.createElement('option');
@@ -540,23 +1031,56 @@
                     subSelect.appendChild(el);
                 });
             } else {
-                subBox.style.display = 'none';
+                subSelect.style.display = 'none';
+                form.classList.add('no-sub');
                 subSelect.innerHTML = '';
             }
         }
 
+        function syncSemesterFilterOptions() {
+            const select = document.getElementById('filterSem');
+            const currentVal = select.value;
+            const known = new Set(DEFAULT_SEMESTERS);
+            const extras = [];
+            appData.courses.forEach(c => {
+                if (c.semester && !known.has(c.semester)) {
+                    known.add(c.semester);
+                    extras.push(c.semester);
+                }
+            });
+
+            select.innerHTML = '';
+            const allOpt = document.createElement('option');
+            allOpt.value = 'ALL';
+            allOpt.textContent = '全部學期';
+            select.appendChild(allOpt);
+
+            [...DEFAULT_SEMESTERS, ...extras].forEach(sem => {
+                const opt = document.createElement('option');
+                opt.value = sem;
+                opt.textContent = sem;
+                select.appendChild(opt);
+            });
+
+            if ([...select.options].some(o => o.value === currentVal)) {
+                select.value = currentVal;
+            }
+        }
+
         async function fetchData() {
+            if (isBusy) return;
             const cfg = getConfig();
             const workspace = document.getElementById('mainWorkspace');
 
             if (!cfg.token) {
                 workspace.style.display = 'none';
                 document.getElementById('authPanel').style.display = 'block';
-                setStatus('🔒 未驗證', '#f39c12');
+                setStatus('未連線', 'warn');
                 return;
             }
 
-            setStatus('🔄 同步中...', '#3498db');
+            setBusy(true);
+            setStatus('同步中', 'sync');
             const apiUrl = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${FILE_PATH}?t=${Date.now()}`;
 
             try {
@@ -572,7 +1096,7 @@
                     currentFileSha = null;
                     workspace.style.display = 'block';
                     syncUI();
-                    setStatus('🟢 已連線', '#2ecc71');
+                    setStatus('已連線', 'ok');
                     return;
                 }
 
@@ -590,23 +1114,28 @@
                 };
                 workspace.style.display = 'block';
                 syncUI();
-                setStatus('🟢 已同步', '#2ecc71');
+                setStatus('已同步', 'ok');
             } catch (err) {
                 console.error(err);
                 workspace.style.display = 'none';
                 document.getElementById('authPanel').style.display = 'block';
-                setStatus('❌ 失敗：' + err.message, '#e74c3c');
+                setStatus('失敗', 'err');
+                showToast(`連線失敗：${err.message}`);
+            } finally {
+                setBusy(false);
             }
         }
 
         async function pushData(newData, actionMsg) {
+            if (isBusy) return false;
             const cfg = getConfig();
             if (!cfg.token) {
-                alert('請先輸入 Token');
-                return;
+                showToast('請先連線');
+                return false;
             }
 
-            setStatus('⏳ 儲存中...', '#f39c12');
+            setBusy(true);
+            setStatus('儲存中', 'warn');
             const apiUrl = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${FILE_PATH}`;
             const jsonStr = JSON.stringify(newData, null, 2);
             const base64Content = utf8ToBase64(jsonStr);
@@ -638,33 +1167,52 @@
                 currentFileSha = result.content.sha;
                 appData = newData;
                 syncUI();
-                setStatus('🟢 已同步', '#2ecc71');
+                setStatus('已同步', 'ok');
+                return true;
             } catch (err) {
                 console.error(err);
-                setStatus('❌ 失敗：' + err.message, '#e74c3c');
-                alert('儲存失敗');
+                setStatus('失敗', 'err');
+                showToast(`儲存失敗：${err.message}`);
+                syncUI();
+                return false;
+            } finally {
+                setBusy(false);
             }
         }
 
+        function syncPill(chkId, pillId, checked) {
+            document.getElementById(chkId).checked = checked;
+            document.getElementById(pillId).classList.toggle('checked', checked);
+        }
+
         function syncUI() {
-            document.getElementById('chkEnglish').checked = !!appData.thresholds.english;
-            document.getElementById('chkCert').checked = !!appData.thresholds.cert;
-            document.getElementById('chkService').checked = !!appData.thresholds.service;
+            syncPill('chkEnglish', 'pillEnglish', !!appData.thresholds.english);
+            syncPill('chkCert', 'pillCert', !!appData.thresholds.cert);
+            syncPill('chkService', 'pillService', !!appData.thresholds.service);
+            syncSemesterFilterOptions();
             renderSummary();
             renderCourses();
         }
 
-        function setMetric(id, current, target) {
-            const el = document.getElementById(id);
+        function setMetric(valId, barId, current, target) {
+            const el = document.getElementById(valId);
+            const passed = current >= target;
             el.textContent = `${current} / ${target}`;
-            el.style.color = current >= target ? 'var(--pass-color)' : 'var(--accent-color)';
+            el.classList.toggle('pass-text', passed);
+
+            if (barId) {
+                const bar = document.getElementById(barId);
+                const pct = target > 0 ? Math.min(100, Math.round((current / target) * 100)) : 0;
+                bar.style.width = `${pct}%`;
+                bar.classList.toggle('pass', passed);
+            }
         }
 
         function renderSummary() {
             let total = 0;
             let common = 0, foreign = 0, pe = 0;
             let genEd = 0;
-            let geMap = {
+            const geMap = {
                 '經典與當代社會': 0,
                 '生命與社會關懷': 0,
                 '歷史文明與藝術': 0,
@@ -694,49 +1242,131 @@
                 }
             });
 
-            setMetric('sumTotal', total, TARGETS.total);
-            setMetric('sumCommon', common, TARGETS.common);
-            document.getElementById('subCommon').textContent = `外語 ${foreign}/${TARGETS.foreign}・體育 ${pe}/${TARGETS.pe}`;
-            setMetric('sumGenEd', genEd, TARGETS.genEd);
-            setMetric('sumCollegeReq', collegeReq, TARGETS.collegeReq);
-            setMetric('sumMajorReq', majorReq, TARGETS.majorReq);
-            setMetric('sumMajorElec', majorElec, TARGETS.majorElec);
+            setMetric('sumTotal', 'barTotal', total, TARGETS.total);
+            const remainEl = document.getElementById('sumRemain');
+            if (total >= TARGETS.total) {
+                remainEl.textContent = '已達標';
+                remainEl.classList.add('pass-text');
+            } else {
+                remainEl.textContent = `差 ${TARGETS.total - total}`;
+                remainEl.classList.remove('pass-text');
+            }
 
-            setMetric('ge1', geMap['經典與當代社會'], TARGETS.geEach);
-            setMetric('ge2', geMap['生命與社會關懷'], TARGETS.geEach);
-            setMetric('ge3', geMap['歷史文明與藝術'], TARGETS.geEach);
-            setMetric('ge4', geMap['科學技術與社會'], TARGETS.geEach);
+            setMetric('sumCommon', 'barCommon', common, TARGETS.common);
+            const fEl = document.getElementById('subForeign');
+            fEl.textContent = `外語 ${foreign}/${TARGETS.foreign}`;
+            fEl.classList.toggle('pass-text', foreign >= TARGETS.foreign);
+
+            const pEl = document.getElementById('subPe');
+            pEl.textContent = `體育 ${pe}/${TARGETS.pe}`;
+            pEl.classList.toggle('pass-text', pe >= TARGETS.pe);
+
+            setMetric('sumGenEd', 'barGenEd', genEd, TARGETS.genEd);
+            setMetric('sumCollegeReq', 'barCollegeReq', collegeReq, TARGETS.collegeReq);
+            setMetric('sumMajorReq', 'barMajorReq', majorReq, TARGETS.majorReq);
+            setMetric('sumMajorElec', 'barMajorElec', majorElec, TARGETS.majorElec);
+
+            setMetric('ge1', 'barGe1', geMap['經典與當代社會'], TARGETS.geEach);
+            setMetric('ge2', 'barGe2', geMap['生命與社會關懷'], TARGETS.geEach);
+            setMetric('ge3', 'barGe3', geMap['歷史文明與藝術'], TARGETS.geEach);
+            setMetric('ge4', 'barGe4', geMap['科學技術與社會'], TARGETS.geEach);
         }
 
         function renderCourses() {
             const semFilter = document.getElementById('filterSem').value;
-            const tbody = document.getElementById('courseList');
+            const catFilter = document.getElementById('filterCat').value;
+            const listEl = document.getElementById('courseList');
 
             const list = appData.courses
                 .map((c, idx) => ({ ...c, idx }))
-                .filter(c => semFilter === 'ALL' || c.semester === semFilter);
+                .filter(c => (semFilter === 'ALL' || c.semester === semFilter) && (catFilter === 'ALL' || c.category === catFilter));
 
+            const sumCr = list.reduce((acc, c) => acc + (Number(c.credits) || 0), 0);
+            document.getElementById('courseCount').textContent = `${list.length} 門・${sumCr} 學分`;
+
+            listEl.innerHTML = '';
             if (list.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--hint-color); padding: 16px;">無資料</td></tr>';
+                const empty = document.createElement('div');
+                empty.className = 'empty';
+                empty.textContent = '無資料';
+                listEl.appendChild(empty);
                 return;
             }
 
-            tbody.innerHTML = '';
             list.forEach(c => {
-                const tr = document.createElement('tr');
-                tr.innerHTML = `
-                    <td>${c.semester}</td>
-                    <td>${c.category}</td>
-                    <td>${c.subCategory || '-'}</td>
-                    <td>${c.name}</td>
-                    <td>${c.credits}</td>
-                    <td><button class="btn btn-del" onclick="deleteCourse(${c.idx})">刪除</button></td>
-                `;
-                tbody.appendChild(tr);
+                const row = document.createElement('div');
+                row.className = 'c-row';
+
+                const semEl = document.createElement('span');
+                semEl.className = 'c-sem';
+                semEl.textContent = c.semester || '';
+
+                const catEl = document.createElement('span');
+                catEl.className = 'c-cat';
+                catEl.textContent = c.category || '';
+
+                const subEl = document.createElement('span');
+                subEl.className = 'c-sub';
+                subEl.textContent = c.subCategory || '—';
+
+                const mainMobile = document.createElement('div');
+                mainMobile.className = 'c-main-mobile';
+
+                const nameEl = document.createElement('span');
+                nameEl.className = 'c-name';
+                nameEl.textContent = c.name || '';
+
+                const metaMobile = document.createElement('div');
+                metaMobile.className = 'c-meta-mobile';
+
+                const mSem = document.createElement('span');
+                mSem.textContent = c.semester || '';
+
+                const mCat = document.createElement('span');
+                mCat.className = 'tag';
+                mCat.textContent = c.category || '';
+
+                metaMobile.appendChild(mSem);
+                metaMobile.appendChild(mCat);
+
+                if (c.subCategory) {
+                    const mSub = document.createElement('span');
+                    mSub.textContent = c.subCategory;
+                    metaMobile.appendChild(mSub);
+                }
+
+                mainMobile.appendChild(nameEl);
+                mainMobile.appendChild(metaMobile);
+
+                const rightMobile = document.createElement('div');
+                rightMobile.className = 'c-right-mobile';
+
+                const crEl = document.createElement('span');
+                crEl.className = 'c-cr';
+                crEl.textContent = `${Number(c.credits) || 0}`;
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.className = 'del-btn';
+                delBtn.title = '刪除';
+                delBtn.setAttribute('aria-label', `刪除 ${c.name || ''}`);
+                delBtn.textContent = '×';
+                delBtn.onclick = () => deleteCourse(c.idx);
+
+                rightMobile.appendChild(crEl);
+                rightMobile.appendChild(delBtn);
+
+                row.appendChild(semEl);
+                row.appendChild(catEl);
+                row.appendChild(subEl);
+                row.appendChild(mainMobile);
+                row.appendChild(rightMobile);
+                listEl.appendChild(row);
             });
         }
 
-        function addCourse() {
+        async function addCourse() {
+            if (isBusy) return;
             const semester = document.getElementById('courseSem').value;
             const category = document.getElementById('courseCat').value;
             const subCategory = SUB_OPTIONS[category] ? document.getElementById('courseSubCat').value : '';
@@ -744,23 +1374,31 @@
             const credits = Number(document.getElementById('courseCredits').value);
 
             if (!name || isNaN(credits) || credits < 0) {
-                alert('請填寫課程名稱與學分');
+                showToast('請填寫課程名稱與學分');
                 return;
             }
 
             const newCourses = [...appData.courses, { semester, category, subCategory, name, credits }];
-            document.getElementById('courseName').value = '';
-            pushData({ ...appData, courses: newCourses }, `Add course: ${name}`);
+            const ok = await pushData({ ...appData, courses: newCourses }, `Add course: ${name}`);
+            if (ok) {
+                document.getElementById('courseName').value = '';
+                document.getElementById('courseName').focus();
+            }
         }
 
         function deleteCourse(idx) {
+            if (isBusy) return;
             const target = appData.courses[idx];
-            if (!confirm(`刪除「${target.name}」？`)) return;
+            if (!target || !confirm(`刪除「${target.name}」？`)) return;
             const newCourses = appData.courses.filter((_, i) => i !== idx);
             pushData({ ...appData, courses: newCourses }, `Delete course: ${target.name}`);
         }
 
         function toggleThreshold() {
+            if (isBusy) {
+                syncUI();
+                return;
+            }
             const newThresholds = {
                 english: document.getElementById('chkEnglish').checked,
                 cert: document.getElementById('chkCert').checked,
@@ -771,7 +1409,11 @@
 
         function exportExcel() {
             if (!appData.courses || appData.courses.length === 0) {
-                alert('無資料可匯出');
+                showToast('無資料可匯出');
+                return;
+            }
+            if (typeof XLSX === 'undefined') {
+                showToast('匯出元件尚未載入');
                 return;
             }
             const rows = appData.courses.map(c => ({
@@ -787,10 +1429,24 @@
             XLSX.writeFile(wb, '畢業預審.xlsx');
         }
 
-        document.getElementById('courseName').addEventListener('keypress', function(e) {
+        document.getElementById('courseName').addEventListener('keydown', (e) => {
             if (e.key === 'Enter') {
                 e.preventDefault();
                 addCourse();
+            }
+        });
+
+        document.getElementById('courseCredits').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                addCourse();
+            }
+        });
+
+        document.getElementById('ghToken').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                saveAuthAndLoad();
             }
         });
 
