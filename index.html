@@ -314,66 +314,6 @@
         .bar-fill.pass { background: var(--green); }
         .pass-text { color: var(--green) !important; }
 
-        .threshold-pills {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-top: 12px;
-            padding-top: 12px;
-            border-top: 1px solid var(--border);
-        }
-
-        .pill-check {
-            position: relative;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            height: 34px;
-            padding: 0 12px;
-            border-radius: 999px;
-            border: 1px solid var(--border);
-            background: var(--surface-2);
-            color: var(--muted);
-            font-size: 13px;
-            font-weight: 500;
-            cursor: pointer;
-            user-select: none;
-            transition: border-color 0.15s, background 0.15s, color 0.15s;
-        }
-
-        .pill-check input {
-            position: absolute;
-            opacity: 0;
-            width: 0;
-            height: 0;
-        }
-
-        .pill-check .mark {
-            width: 14px;
-            height: 14px;
-            border-radius: 50%;
-            border: 1.5px solid var(--border-strong);
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 10px;
-            line-height: 1;
-            color: transparent;
-            transition: border-color 0.15s, background 0.15s, color 0.15s;
-        }
-
-        .pill-check.checked {
-            border-color: rgba(52, 211, 153, 0.45);
-            background: var(--green-bg);
-            color: var(--green);
-        }
-
-        .pill-check.checked .mark {
-            border-color: var(--green);
-            background: var(--green);
-            color: #081510;
-        }
-
         .cat-grid {
             display: grid;
             grid-template-columns: repeat(5, 1fr);
@@ -742,23 +682,6 @@
                     <span id="sumRemain" class="total-rem">差 128</span>
                 </div>
                 <div class="bar"><div id="barTotal" class="bar-fill"></div></div>
-                <div class="threshold-pills">
-                    <label class="pill-check" id="pillEnglish">
-                        <input type="checkbox" id="chkEnglish" onchange="toggleThreshold()">
-                        <span class="mark" aria-hidden="true">✓</span>
-                        <span>英文</span>
-                    </label>
-                    <label class="pill-check" id="pillCert">
-                        <input type="checkbox" id="chkCert" onchange="toggleThreshold()">
-                        <span class="mark" aria-hidden="true">✓</span>
-                        <span>證照</span>
-                    </label>
-                    <label class="pill-check" id="pillService">
-                        <input type="checkbox" id="chkService" onchange="toggleThreshold()">
-                        <span class="mark" aria-hidden="true">✓</span>
-                        <span>服務・體育</span>
-                    </label>
-                </div>
             </section>
 
             <section class="cat-grid">
@@ -967,10 +890,6 @@
             const refreshBtn = document.getElementById('refreshBtn');
             if (addBtn) addBtn.disabled = flag;
             if (refreshBtn) refreshBtn.disabled = flag;
-            ['chkEnglish', 'chkCert', 'chkService'].forEach(id => {
-                const el = document.getElementById(id);
-                if (el) el.disabled = flag;
-            });
         }
 
         function toggleAuthPanel() {
@@ -1180,15 +1099,7 @@
             }
         }
 
-        function syncPill(chkId, pillId, checked) {
-            document.getElementById(chkId).checked = checked;
-            document.getElementById(pillId).classList.toggle('checked', checked);
-        }
-
         function syncUI() {
-            syncPill('chkEnglish', 'pillEnglish', !!appData.thresholds.english);
-            syncPill('chkCert', 'pillCert', !!appData.thresholds.cert);
-            syncPill('chkService', 'pillService', !!appData.thresholds.service);
             syncSemesterFilterOptions();
             renderSummary();
             renderCourses();
@@ -1392,19 +1303,6 @@
             if (!target || !confirm(`刪除「${target.name}」？`)) return;
             const newCourses = appData.courses.filter((_, i) => i !== idx);
             pushData({ ...appData, courses: newCourses }, `Delete course: ${target.name}`);
-        }
-
-        function toggleThreshold() {
-            if (isBusy) {
-                syncUI();
-                return;
-            }
-            const newThresholds = {
-                english: document.getElementById('chkEnglish').checked,
-                cert: document.getElementById('chkCert').checked,
-                service: document.getElementById('chkService').checked
-            };
-            pushData({ ...appData, thresholds: newThresholds }, 'Update thresholds');
         }
 
         function exportExcel() {
