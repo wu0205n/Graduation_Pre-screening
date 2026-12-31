@@ -649,9 +649,21 @@
             }
         }
 
+        .readonly .write-only,
+        .readonly .del-btn {
+            display: none !important;
+        }
+
         @media (min-width: 641px) {
             .c-main-mobile { display: contents; }
             .c-right-mobile { display: contents; }
+            body.readonly .list-head,
+            body.readonly .c-row {
+                grid-template-columns: 96px 88px 136px 1fr 56px;
+            }
+            body.readonly .list-head span:last-child {
+                display: none;
+            }
         }
     </style>
 </head>
@@ -776,7 +788,7 @@
                 </div>
             </section>
 
-            <section class="card">
+            <section class="card write-only">
                 <div id="courseForm" class="course-form">
                     <select id="courseSem" aria-label="學期">
                         <option value="抵免/轉學">抵免/轉學</option>
@@ -881,7 +893,13 @@
         };
         let currentFileSha = null;
         let isBusy = false;
+        let isReadOnly = false;
         let toastTimer = null;
+
+        function setReadOnly(flag) {
+            isReadOnly = flag;
+            document.body.classList.toggle('readonly', flag);
+        }
 
         function utf8ToBase64(str) {
             const bytes = new TextEncoder().encode(str);
@@ -964,11 +982,9 @@
             if (!confirm('確定登出？')) return;
             localStorage.removeItem('gh_token');
             document.getElementById('ghToken').value = '';
-            appData = { courses: [], thresholds: { english: false, cert: false, service: false } };
             currentFileSha = null;
-            document.getElementById('mainWorkspace').style.display = 'none';
-            document.getElementById('authPanel').style.display = 'block';
-            setStatus('已登出', 'warn');
+            document.getElementById('authPanel').style.display = 'none';
+            fetchData();
         }
 
         function updateSubOptions() {
@@ -1029,12 +1045,44 @@
             const workspace = document.getElementById('mainWorkspace');
 
             if (!cfg.token) {
-                workspace.style.display = 'none';
-                document.getElementById('authPanel').style.display = 'block';
-                setStatus('未連線', 'warn');
+                setReadOnly(true);
+                setBusy(true);
+                setStatus('讀取中', 'sync');
+                const rawUrl = `https://raw.githubusercontent.com/${cfg.owner}/${cfg.repo}/main/${FILE_PATH}?t=${Date.now()}`;
+                try {
+                    const res = await fetch(rawUrl);
+                    if (res.status === 404) {
+                        appData = { courses: [], thresholds: { english: false, cert: false, service: false } };
+                        currentFileSha = null;
+                        workspace.style.display = 'block';
+                        syncUI();
+                        setStatus('唯讀', 'muted');
+                        return;
+                    }
+                    if (!res.ok) {
+                        throw new Error(`HTTP ${res.status}`);
+                    }
+                    const parsed = await res.json();
+                    currentFileSha = null;
+                    appData = {
+                        courses: Array.isArray(parsed.courses) ? parsed.courses : [],
+                        thresholds: parsed.thresholds || { english: false, cert: false, service: false }
+                    };
+                    workspace.style.display = 'block';
+                    syncUI();
+                    setStatus('唯讀', 'muted');
+                } catch (err) {
+                    console.error(err);
+                    workspace.style.display = 'none';
+                    setStatus('失敗', 'err');
+                    showToast(`讀取失敗：${err.message}`);
+                } finally {
+                    setBusy(false);
+                }
                 return;
             }
 
+            setReadOnly(false);
             setBusy(true);
             setStatus('同步中', 'sync');
             const apiUrl = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${FILE_PATH}?t=${Date.now()}`;
@@ -1083,7 +1131,7 @@
         }
 
         async function pushData(newData, actionMsg) {
-            if (isBusy) return false;
+            if (isBusy || isReadOnly) return false;
             const cfg = getConfig();
             if (!cfg.token) {
                 showToast('請先連線');
@@ -1314,7 +1362,7 @@
         }
 
         async function addCourse() {
-            if (isBusy) return;
+            if (isBusy || isReadOnly) return;
             const semester = document.getElementById('courseSem').value;
             const category = document.getElementById('courseCat').value;
             const subCategory = SUB_OPTIONS[category] ? document.getElementById('courseSubCat').value : '';
@@ -1335,7 +1383,7 @@
         }
 
         function deleteCourse(idx) {
-            if (isBusy) return;
+            if (isBusy || isReadOnly) return;
             const target = appData.courses[idx];
             if (!target || !confirm(`刪除「${target.name}」？`)) return;
             const newCourses = appData.courses.filter((_, i) => i !== idx);
